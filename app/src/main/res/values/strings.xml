@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Bachi AI</string>
-    <string name="subtitle_m2">Offline Character Mode • Custom Model In Progress</string>
+    <string name="subtitle_m2">Offline • Custom RNN Model</string>
     <string name="title_settings">Settings &amp; Diagnostics</string>
     <string name="action_new_chat">New chat</string>
     <string name="action_settings">Settings</string>
     <string name="action_load_model">Load offline model (.bpe + .brnn)</string>
     <string name="action_send">Send message</string>
     <string name="hint_message">Ask Bachi something…</string>
-    <string name="welcome_banner">Bachi AI — Offline Character Mode. Ask me about my favourite things! The custom neural language model is still under development; other questions may show an engine status notice.</string>
+    <string name="welcome_banner">Bachi AI — a small custom neural model trained from scratch and running offline on this device. I am experimental and may make mistakes.</string>
     <string name="m2_unconnected_reply_header">Engine Status Notice (No AI Model Loaded)</string>
-    <string name="m2_unconnected_reply_body">Your message was received locally, but the AI language model is not connected yet in Milestone M2. No generated response is produced.\n\nNative Engine Ping: %1$s</string>
+    <string name="m2_unconnected_reply_body">Your message was received locally, but no compatible model is loaded. Import a matching .bpe tokenizer and .brnn model.\n\nNative Engine Ping: %1$s</string>
     <string name="settings_theme_title">Appearance</string>
     <string name="theme_system">Follow System</string>
     <string name="theme_light">Light</string>
