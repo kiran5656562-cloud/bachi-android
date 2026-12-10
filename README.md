@@ -1,12 +1,17 @@
 # Bachi AI (Android)
 
-Standalone offline Android chatbot application for ARM64 Android 16 devices (targeting Redmi A4 5G).
+Standalone offline Android application for ARM64 Android 16 devices, targeting the Redmi A4 5G.
 
-## Milestone M2 Scope
-- Clean Material 3 Day/Night chat interface (`com.bachiai.app`).
-- Settings & Native Engine Diagnostics screen.
-- JNI integration against `kiran5656562-cloud/bachi-engine` C ABI (`bachi_api.h`).
-- 16 KB ELF-aligned `arm64-v8a` APK built reproducibly via GitHub Actions.
-- Zero `INTERNET` permission—runs completely offline after installation.
+## Current app capabilities
+- Material 3 day/night chat interface (`com.bachiai.app`).
+- Settings and native engine diagnostics.
+- JNI integration with `kiran5656562-cloud/bachi-engine` C ABI.
+- 16 KB ELF-aligned `arm64-v8a` APK built through GitHub Actions.
+- No `INTERNET` permission; built-in features run offline.
+- Built-in Bachi character profile: name, favourites, Buri Buri School, Monu, and the two-question study response.
 
-**Milestone M2 is the UI + native JNI shell. No neural network, tokenizer, or language model is loaded yet.**
+## Important model status
+The character profile is a small deterministic rule-based layer, not neural-network inference. Questions outside its built-in profile still show the engine status notice until the custom trained language model is connected. The custom tokenizer, tensor operations, training baseline, and inference work live in the separate engine repository.
+
+## Build
+GitHub Actions checks Kotlin unit tests, assembles the debug APK, and verifies 16 KB native ELF alignment.
