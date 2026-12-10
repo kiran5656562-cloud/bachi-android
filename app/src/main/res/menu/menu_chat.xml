@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
     <item android:id="@+id/action_new_chat" android:icon="@drawable/ic_add_chat" android:title="@string/action_new_chat" app:showAsAction="always" />
+    <item android:id="@+id/action_load_model" android:title="@string/action_load_model" app:showAsAction="never" />
     <item android:id="@+id/action_settings" android:icon="@drawable/ic_settings" android:title="@string/action_settings" app:showAsAction="always" />
 </menu>
