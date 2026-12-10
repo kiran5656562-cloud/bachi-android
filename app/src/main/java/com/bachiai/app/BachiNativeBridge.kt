@@ -37,6 +37,18 @@ class BachiNativeBridge {
     external fun nativeGetRuntimeInfo(): RuntimeInfo?
     external fun nativeCreateEngine(): Long
     external fun nativeDestroyEngine(handle: Long)
+    fun loadRnnModel(tokenizerPath: String, modelPath: String): Long {
+        if (!ensureLoaded()) return 0L
+        return nativeLoadRnnModel(tokenizerPath, modelPath)
+    }
+    fun generateRnn(handle: Long, prompt: String, maxNewTokens: Int = 64): String? {
+        if (!ensureLoaded() || handle == 0L) return null
+        return nativeGenerateRnn(handle, prompt, maxNewTokens)
+    }
+    fun destroyRnnModel(handle: Long) { if (ensureLoaded() && handle != 0L) nativeDestroyRnnModel(handle) }
+    external fun nativeLoadRnnModel(tokenizerPath: String, modelPath: String): Long
+    external fun nativeGenerateRnn(handle: Long, prompt: String, maxNewTokens: Int): String?
+    external fun nativeDestroyRnnModel(handle: Long)
     external fun nativePingEngine(handle: Long): String
 }
 data class EngineDiagnosticReport(
