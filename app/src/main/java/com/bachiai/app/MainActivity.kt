@@ -1,16 +1,22 @@
 package com.bachiai.app
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.ImageButton
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.appbar.MaterialToolbar
+import java.io.File
+import java.io.FileOutputStream
+import java.util.concurrent.Executors
 import kotlin.math.max
 class MainActivity : AppCompatActivity() {
     private lateinit var recyclerMessages: RecyclerView
@@ -19,7 +25,35 @@ class MainActivity : AppCompatActivity() {
     private lateinit var adapter: ChatAdapter
     private val nativeBridge = BachiNativeBridge()
     private val bachiPersonality = BachiPersonality()
+    private val inferenceExecutor = Executors.newSingleThreadExecutor()
     private var nextMessageId = 1L
+    private var rnnHandle = 0L
+    private var pendingTokenizerFile: File? = null
+    private val modelPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val tokenizer = pendingTokenizerFile
+            val modelFile = copySelectedFile(uri, "bachi-model.brnn")
+            if (tokenizer == null || modelFile == null) {
+                showToast("Could not copy the selected model file.")
+            } else {
+                val loaded = nativeBridge.loadRnnModel(tokenizer.absolutePath, modelFile.absolutePath)
+                if (loaded == 0L) {
+                    showToast("Model load failed. Check that the .bpe and .brnn files match.")
+                } else {
+                    if (rnnHandle != 0L) nativeBridge.destroyRnnModel(rnnHandle)
+                    rnnHandle = loaded
+                    showToast("Bachi's offline RNN model is loaded.")
+                }
+            }
+        }
+    }
+    private val tokenizerPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            pendingTokenizerFile = copySelectedFile(uri, "bachi-tokenizer.bpe")
+            if (pendingTokenizerFile == null) showToast("Could not copy the tokenizer file.")
+            else modelPicker.launch(arrayOf("*/*"))
+        }
+    }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
@@ -42,6 +76,7 @@ class MainActivity : AppCompatActivity() {
             when (item.itemId) {
                 R.id.action_new_chat -> { startNewChat(); true }
                 R.id.action_settings -> { startActivity(Intent(this, SettingsActivity::class.java)); true }
+                R.id.action_load_model -> { tokenizerPicker.launch(arrayOf("*/*")); true }
                 else -> false
             }
         }
@@ -51,6 +86,28 @@ class MainActivity : AppCompatActivity() {
         }
         startNewChat()
     }
+    private fun copySelectedFile(uri: Uri, name: String): File? {
+        return try {
+            val targetDir = File(filesDir, "model").apply { mkdirs() }
+            val target = File(targetDir, name)
+            val input = contentResolver.openInputStream(uri) ?: return null
+            input.use { source ->
+                FileOutputStream(target).use { output ->
+                    val buffer = ByteArray(8192)
+                    var total = 0L
+                    while (true) {
+                        val count = source.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        if (total > 64L * 1024L * 1024L) return null
+                        output.write(buffer, 0, count)
+                    }
+                }
+            }
+            target
+        } catch (_: Exception) { null }
+    }
+    private fun showToast(message: String) { Toast.makeText(this, message, Toast.LENGTH_LONG).show() }
     private fun startNewChat() {
         val welcome = ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, "Bachi AI", getString(R.string.welcome_banner))
         bachiPersonality.reset()
@@ -68,9 +125,32 @@ class MainActivity : AppCompatActivity() {
             recyclerMessages.smoothScrollToPosition(adapter.itemCount - 1)
             return
         }
+        val activeModel = rnnHandle
+        if (activeModel != 0L) {
+            buttonSend.isEnabled = false
+            inferenceExecutor.execute {
+                val answer = runCatching { nativeBridge.generateRnn(activeModel, text, 48) }.getOrNull()
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        val body = answer?.takeIf { it.isNotBlank() }
+                            ?: "The local model could not generate a response for this message."
+                        adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, "Bachi", body))
+                        recyclerMessages.smoothScrollToPosition(adapter.itemCount - 1)
+                        buttonSend.isEnabled = true
+                    }
+                }
+            }
+            return
+        }
         val probe = nativeBridge.runDiagnosticProbe()
         val noticeBody = getString(R.string.m2_unconnected_reply_body, probe.pingResult)
         adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, getString(R.string.m2_unconnected_reply_header), noticeBody))
         recyclerMessages.smoothScrollToPosition(adapter.itemCount - 1)
+    }
+    override fun onDestroy() {
+        inferenceExecutor.shutdownNow()
+        if (rnnHandle != 0L) nativeBridge.destroyRnnModel(rnnHandle)
+        rnnHandle = 0L
+        super.onDestroy()
     }
 }
