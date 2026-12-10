@@ -18,6 +18,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var buttonSend: ImageButton
     private lateinit var adapter: ChatAdapter
     private val nativeBridge = BachiNativeBridge()
+    private val bachiPersonality = BachiPersonality()
     private var nextMessageId = 1L
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -52,6 +53,7 @@ class MainActivity : AppCompatActivity() {
     }
     private fun startNewChat() {
         val welcome = ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, "Bachi AI", getString(R.string.welcome_banner))
+        bachiPersonality.reset()
         adapter.replaceAll(listOf(welcome))
         recyclerMessages.scrollToPosition(0)
     }
@@ -60,6 +62,12 @@ class MainActivity : AppCompatActivity() {
         if (text.isEmpty()) return
         editMessage.text?.clear()
         adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.USER, "You", text))
+        val characterReply = bachiPersonality.answer(text)
+        if (characterReply != null) {
+            adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, "Bachi", characterReply))
+            recyclerMessages.smoothScrollToPosition(adapter.itemCount - 1)
+            return
+        }
         val probe = nativeBridge.runDiagnosticProbe()
         val noticeBody = getString(R.string.m2_unconnected_reply_body, probe.pingResult)
         adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, getString(R.string.m2_unconnected_reply_header), noticeBody))
