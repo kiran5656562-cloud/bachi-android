@@ -85,6 +85,30 @@ class MainActivity : AppCompatActivity() {
             if (actionId == EditorInfo.IME_ACTION_SEND) { handleSendMessage(); true } else false
         }
         startNewChat()
+        loadBundledModel()
+    }
+    private fun loadBundledModel() {
+        inferenceExecutor.execute {
+            val result = runCatching {
+                val dir = File(filesDir, "model").apply { mkdirs() }
+                val tokenizer = File(dir, "bachi-tokenizer.bpe")
+                val model = File(dir, "bachi-model.brnn")
+                assets.open("bachi-tokenizer.bpe").use { input -> tokenizer.outputStream().use { input.copyTo(it) } }
+                assets.open("bachi-model.brnn").use { input -> model.outputStream().use { input.copyTo(it) } }
+                nativeBridge.loadRnnModel(tokenizer.absolutePath, model.absolutePath)
+            }.getOrDefault(0L)
+            runOnUiThread {
+                if (!isFinishing && !isDestroyed) {
+                    if (result != 0L) {
+                        if (rnnHandle != 0L) nativeBridge.destroyRnnModel(rnnHandle)
+                        rnnHandle = result
+                        showToast("Bachi's custom offline model is ready.")
+                    } else {
+                        showToast("The bundled model could not be loaded. You can import a matching .bpe and .brnn pair.")
+                    }
+                } else if (result != 0L) nativeBridge.destroyRnnModel(result)
+            }
+        }
     }
     private fun copySelectedFile(uri: Uri, name: String): File? {
         return try {
