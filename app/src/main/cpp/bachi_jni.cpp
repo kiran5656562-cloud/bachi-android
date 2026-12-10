@@ -10,6 +10,65 @@
 #include <vector>
 namespace {
 struct BachiRnnSession { bachi::tokenizer::BpeModel tokenizer; bachi::training::TinyRnnModel model; };
+
+std::string from_java_string(JNIEnv* env, jstring value) {
+    if (value == nullptr) return {};
+    const jsize length = env->GetStringLength(value);
+    const jchar* chars = env->GetStringChars(value, nullptr);
+    if (chars == nullptr) return {};
+    std::string output;
+    for (jsize i = 0; i < length; ++i) {
+        std::uint32_t cp = chars[i];
+        if (cp >= 0xd800U && cp <= 0xdbffU && i + 1 < length &&
+            chars[i + 1] >= 0xdc00U && chars[i + 1] <= 0xdfffU) {
+            cp = 0x10000U + ((cp - 0xd800U) << 10U) + (chars[++i] - 0xdc00U);
+        } else if (cp >= 0xd800U && cp <= 0xdfffU) {
+            cp = 0xfffdU;
+        }
+        if (cp <= 0x7fU) output.push_back(static_cast<char>(cp));
+        else if (cp <= 0x7ffU) {
+            output.push_back(static_cast<char>(0xc0U | (cp >> 6U)));
+            output.push_back(static_cast<char>(0x80U | (cp & 0x3fU)));
+        } else if (cp <= 0xffffU) {
+            output.push_back(static_cast<char>(0xe0U | (cp >> 12U)));
+            output.push_back(static_cast<char>(0x80U | ((cp >> 6U) & 0x3fU)));
+            output.push_back(static_cast<char>(0x80U | (cp & 0x3fU)));
+        } else {
+            output.push_back(static_cast<char>(0xf0U | (cp >> 18U)));
+            output.push_back(static_cast<char>(0x80U | ((cp >> 12U) & 0x3fU)));
+            output.push_back(static_cast<char>(0x80U | ((cp >> 6U) & 0x3fU)));
+            output.push_back(static_cast<char>(0x80U | (cp & 0x3fU)));
+        }
+    }
+    env->ReleaseStringChars(value, chars);
+    return output;
+}
+jstring to_java_string(JNIEnv* env, const std::string& value) {
+    std::vector<jchar> output;
+    for (std::size_t i = 0; i < value.size();) {
+        const auto first = static_cast<unsigned char>(value[i++]);
+        std::uint32_t cp = first;
+        if ((first & 0xe0U) == 0xc0U && i < value.size()) {
+            cp = ((first & 0x1fU) << 6U) | (static_cast<unsigned char>(value[i++]) & 0x3fU);
+        } else if ((first & 0xf0U) == 0xe0U && i + 1 < value.size()) {
+            cp = ((first & 0x0fU) << 12U) |
+                 ((static_cast<unsigned char>(value[i++]) & 0x3fU) << 6U) |
+                 (static_cast<unsigned char>(value[i++]) & 0x3fU);
+        } else if ((first & 0xf8U) == 0xf0U && i + 2 < value.size()) {
+            cp = ((first & 0x07U) << 18U) |
+                 ((static_cast<unsigned char>(value[i++]) & 0x3fU) << 12U) |
+                 ((static_cast<unsigned char>(value[i++]) & 0x3fU) << 6U) |
+                 (static_cast<unsigned char>(value[i++]) & 0x3fU);
+        }
+        if (cp <= 0xffffU) output.push_back(static_cast<jchar>(cp));
+        else {
+            cp -= 0x10000U;
+            output.push_back(static_cast<jchar>(0xd800U + (cp >> 10U)));
+            output.push_back(static_cast<jchar>(0xdc00U + (cp & 0x3ffU)));
+        }
+    }
+    return env->NewString(output.data(), static_cast<jsize>(output.size()));
+}
 }
 
 extern "C" {
@@ -57,14 +116,9 @@ JNIEXPORT jstring JNICALL Java_com_bachiai_app_BachiNativeBridge_nativePingEngin
 
 JNIEXPORT jlong JNICALL Java_com_bachiai_app_BachiNativeBridge_nativeLoadRnnModel(JNIEnv* env, jobject, jstring tokenizer_path, jstring model_path) {
     if (tokenizer_path == nullptr || model_path == nullptr) return 0;
-    const char* tokenizer_chars = env->GetStringUTFChars(tokenizer_path, nullptr);
-    if (tokenizer_chars == nullptr) return 0;
-    const std::string tokenizer_file(tokenizer_chars);
-    env->ReleaseStringUTFChars(tokenizer_path, tokenizer_chars);
-    const char* model_chars = env->GetStringUTFChars(model_path, nullptr);
-    if (model_chars == nullptr) return 0;
-    const std::string model_file(model_chars);
-    env->ReleaseStringUTFChars(model_path, model_chars);
+    const std::string tokenizer_file = from_java_string(env, tokenizer_path);
+    const std::string model_file = from_java_string(env, model_path);
+    if (tokenizer_file.empty() || model_file.empty()) return 0;
     auto session = std::make_unique<BachiRnnSession>();
     if (!session->tokenizer.load_vocab(tokenizer_file) ||
         !session->model.load_weights(model_file) ||
@@ -76,10 +130,7 @@ JNIEXPORT void JNICALL Java_com_bachiai_app_BachiNativeBridge_nativeDestroyRnnMo
 }
 JNIEXPORT jstring JNICALL Java_com_bachiai_app_BachiNativeBridge_nativeGenerateRnn(JNIEnv* env, jobject, jlong handle, jstring prompt, jint max_new_tokens) {
     if (handle == 0 || prompt == nullptr || max_new_tokens < 1 || max_new_tokens > 128) return nullptr;
-    const char* prompt_chars = env->GetStringUTFChars(prompt, nullptr);
-    if (prompt_chars == nullptr) return nullptr;
-    const std::string prompt_text(prompt_chars);
-    env->ReleaseStringUTFChars(prompt, prompt_chars);
+    const std::string prompt_text = from_java_string(env, prompt);
     if (prompt_text.size() > 16384) return nullptr;
     auto* session = reinterpret_cast<BachiRnnSession*>(static_cast<uintptr_t>(handle));
     const auto encoded = session->tokenizer.encode(prompt_text);
@@ -98,6 +149,6 @@ JNIEXPORT jstring JNICALL Java_com_bachiai_app_BachiNativeBridge_nativeGenerateR
     }
     std::string suffix;
     if (!session->tokenizer.decode(generated, suffix)) return nullptr;
-    return env->NewStringUTF(suffix.c_str());
+    return to_java_string(env, suffix);
 }
 } // extern "C"
