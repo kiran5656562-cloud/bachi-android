@@ -48,6 +48,15 @@ jobs:
         with:
           gradle-version: '8.13'
 
+      - name: Train the custom offline RNN model from the project corpus
+        shell: bash
+        run: |
+          set -euo pipefail
+          cmake -S third_party/bachi-engine -B engine-host-build -DBACHI_BUILD_CLI=OFF -DBACHI_BUILD_TESTS=OFF
+          cmake --build engine-host-build --target bachi_rnn_train --parallel 2
+          mkdir -p app/src/main/assets
+          engine-host-build/bachi_rnn_train app/src/main/assets/bachi_seed_corpus.txt app/src/main/assets/bachi-tokenizer.bpe app/src/main/assets/bachi-model.brnn 512 32 3
+
       - name: Run unit tests and assemble debug APK
         run: |
           gradle testDebugUnitTest assembleDebug \
