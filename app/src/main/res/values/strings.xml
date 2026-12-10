@@ -7,7 +7,7 @@
     <string name="action_settings">Settings</string>
     <string name="action_send">Send message</string>
     <string name="hint_message">Ask Bachi something…</string>
-    <string name="welcome_banner">Bachi AI — Milestone M2 Shell.\n\nNo neural network, tokenizer, or language model is connected yet. Messages entered here only test the offline UI and native C++ engine probe.</string>
+    <string name="welcome_banner">Bachi AI — Offline Character Mode. Ask me about my favourite things! The custom neural language model is still under development; other questions may show an engine status notice.</string>
     <string name="m2_unconnected_reply_header">Engine Status Notice (No AI Model Loaded)</string>
     <string name="m2_unconnected_reply_body">Your message was received locally, but the AI language model is not connected yet in Milestone M2. No generated response is produced.\n\nNative Engine Ping: %1$s</string>
     <string name="settings_theme_title">Appearance</string>
