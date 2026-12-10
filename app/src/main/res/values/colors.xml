@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bachi_bg">#F7F9FC</color>
+    <color name="bachi_surface">#FFFFFF</color>
+    <color name="bachi_surface_variant">#E9EEF6</color>
+    <color name="bachi_primary">#1A56DB</color>
+    <color name="bachi_on_primary">#FFFFFF</color>
+    <color name="bachi_bubble_user">#1A56DB</color>
+    <color name="bachi_on_bubble_user">#FFFFFF</color>
+    <color name="bachi_bubble_system">#E8EEF5</color>
+    <color name="bachi_on_bubble_system">#111827</color>
+    <color name="bachi_text_primary">#111827</color>
+    <color name="bachi_text_secondary">#4B5563</color>
+    <color name="bachi_outline">#D1D5DB</color>
+</resources>
