@@ -51,14 +51,17 @@ jstring to_java_string(JNIEnv* env, const std::string& value) {
         if ((first & 0xe0U) == 0xc0U && i < value.size()) {
             cp = ((first & 0x1fU) << 6U) | (static_cast<unsigned char>(value[i++]) & 0x3fU);
         } else if ((first & 0xf0U) == 0xe0U && i + 1 < value.size()) {
+            const auto second = static_cast<unsigned char>(value[i++]);
+            const auto third = static_cast<unsigned char>(value[i++]);
             cp = ((first & 0x0fU) << 12U) |
-                 ((static_cast<unsigned char>(value[i++]) & 0x3fU) << 6U) |
-                 (static_cast<unsigned char>(value[i++]) & 0x3fU);
+                 ((second & 0x3fU) << 6U) | (third & 0x3fU);
         } else if ((first & 0xf8U) == 0xf0U && i + 2 < value.size()) {
+            const auto second = static_cast<unsigned char>(value[i++]);
+            const auto third = static_cast<unsigned char>(value[i++]);
+            const auto fourth = static_cast<unsigned char>(value[i++]);
             cp = ((first & 0x07U) << 18U) |
-                 ((static_cast<unsigned char>(value[i++]) & 0x3fU) << 12U) |
-                 ((static_cast<unsigned char>(value[i++]) & 0x3fU) << 6U) |
-                 (static_cast<unsigned char>(value[i++]) & 0x3fU);
+                 ((second & 0x3fU) << 12U) |
+                 ((third & 0x3fU) << 6U) | (fourth & 0x3fU);
         }
         if (cp <= 0xffffU) output.push_back(static_cast<jchar>(cp));
         else {
