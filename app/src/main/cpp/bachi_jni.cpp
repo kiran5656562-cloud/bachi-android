@@ -98,7 +98,6 @@ JNIEXPORT jstring JNICALL Java_com_bachiai_app_BachiNativeBridge_nativeGenerateR
     }
     std::string suffix;
     if (!session->tokenizer.decode(generated, suffix)) return nullptr;
-    const std::string result = prompt_text + suffix;
-    return env->NewStringUTF(result.c_str());
+    return env->NewStringUTF(suffix.c_str());
 }
 } // extern "C"
