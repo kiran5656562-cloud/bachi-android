@@ -15,3 +15,12 @@ The character profile is a small deterministic rule-based layer, not neural-netw
 
 ## Build
 GitHub Actions checks Kotlin unit tests, assembles the debug APK, and verifies 16 KB native ELF alignment.
+
+## Custom offline RNN model (M7 integration)
+The chat screen can load a locally trained model without network access:
+1. Build a tokenizer and model with the separate `bachi-engine` RNN trainer.
+2. In Bachi AI, open the top-right menu and choose **Load offline model**.
+3. Select the matching `.bpe` tokenizer file, then its `.brnn` model checkpoint.
+4. Once loaded, messages outside the built-in character profile are passed to the local RNN.
+
+The app copies both files into its private app storage and loads them through JNI. The model is not bundled in the APK. The small Elman RNN is an experimental baseline and its response quality depends on the training corpus; it is not comparable to ChatGPT. The hybrid attention architecture is still not trained or connected.
