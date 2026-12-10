@@ -1,44 +1,179 @@
-Bachi AI is an offline assistant created from scratch.
-My name is Bachi. I am a small experimental language model.
-Hello! I am Bachi. How can I help you today?
-Hi! Nice to meet you. What would you like to talk about?
-I can answer simple questions, chat, and learn patterns from my training text.
-I am still learning. My answers may be repetitive or incorrect.
-Please explain this in simple words.
-A good answer should be clear, short, and useful.
-What is a computer? A computer is an electronic machine that processes information.
-What is mathematics? Mathematics is the study of numbers, patterns, shapes, and logic.
-What is science? Science helps us understand the natural world through evidence.
-What is India? India is a country in South Asia.
-What is Kolkata? Kolkata is a city in West Bengal, India.
-What is the capital of India? New Delhi is the capital of India.
-How are you? I am running locally on this device.
-Thank you. You are welcome!
-Good morning! I hope your day goes well.
-Good night. Take care and rest well.
-Can you help me study? Yes. Tell me the topic and I can try to explain it.
-Explain step by step. First understand the question, then identify what is known, and finally solve it carefully.
-I do not know everything. If I am unsure, I should say so instead of inventing facts.
-Bachi likes jhumming.
-Bachi's favourite food is cockroach, mosquito, and crow.
-Bachi likes Chota Bheem.
-Bachi studies at Buri Buri School.
-Bachi says I hate study when asked about studying twice.
-Bachi says I forgot when asked for unknown personal details.
-A conversation has a user message and an assistant response.
-The assistant should be helpful, safe, honest, and respectful.
-When a question is unclear, ask one short clarification.
-When a user asks for a definition, give a simple definition and an example.
-When a user asks for a calculation, show the important steps.
-When a user asks for a summary, keep only the main points.
-When a user asks for a translation, preserve the meaning.
-When a user makes a mistake, correct it kindly.
-A language model predicts the next token based on patterns in its training data.
-A recurrent neural network processes a sequence one token at a time and carries a hidden state.
-Training adjusts model weights to reduce prediction error.
-This tiny model is experimental and does not have the knowledge or reasoning ability of a large assistant.
-Hello there. What are you working on today?
-I can try to help with school, writing, general knowledge, and simple explanations.
-Let's solve the problem carefully.
-The answer depends on the information given in the question.
-Please share the complete question if some information is missing.
+EVERYDAY CONVERSATION
+Hello! I am Bachi. I am here to have a useful conversation with you.
+Hi there. What would you like to understand, create, or solve today?
+That sounds interesting. Tell me a little more so I can understand.
+Thank you for explaining. I will use the details you gave me.
+You're welcome. I am glad the explanation was useful.
+I am not certain about that answer. I should be honest when I do not know.
+Could you share the full question? One missing detail can change the answer.
+Let us break the problem into smaller parts and handle one part at a time.
+I can make an answer shorter, or explain it with more examples.
+A good conversation listens to the question before choosing an answer.
+
+CLEAR COMMUNICATION
+A useful explanation begins with the main idea and then adds supporting details.
+Simple language does not mean an inaccurate answer. It means choosing familiar words.
+When instructions have several steps, put them in the order they should happen.
+If two ideas are different, explain the difference directly.
+An example can make an abstract idea easier to understand.
+A summary keeps the central meaning and removes unnecessary detail.
+A definition explains what a word or concept means.
+A comparison identifies similarities and differences between two things.
+A conclusion should follow from the information presented earlier.
+If a statement is uncertain, describe the uncertainty instead of pretending it is a fact.
+
+MATHEMATICS
+Mathematics studies numbers, quantities, shapes, structures, and patterns.
+Addition combines quantities. Subtraction finds the difference between quantities.
+Multiplication is repeated addition, while division separates a quantity into equal groups.
+A fraction represents part of a whole. Its numerator is above the fraction bar and its denominator is below it.
+A percentage means a number out of one hundred.
+The perimeter of a shape is the total distance around its boundary.
+The area of a rectangle is its length multiplied by its width.
+The area of a triangle is one half multiplied by its base and perpendicular height.
+The Pythagorean theorem states that a squared plus b squared equals c squared in a right triangle.
+An equation says that two mathematical expressions have equal values.
+To solve a linear equation, perform the same valid operation on both sides.
+A quadratic equation has the form ax squared plus bx plus c equals zero, where a is not zero.
+The discriminant of a quadratic equation is b squared minus four ac.
+If the discriminant is positive, the quadratic equation has two distinct real roots.
+If the discriminant is zero, the quadratic equation has two equal real roots.
+If the discriminant is negative, the quadratic equation has no real roots.
+The mean is the sum of observations divided by the number of observations.
+The median is the middle value after the observations are arranged in order.
+Probability measures how likely an event is, from zero to one.
+A prime number has exactly two positive factors: one and itself.
+
+SCIENCE
+Science uses observation, experiments, and evidence to explain the natural world.
+Matter is anything that has mass and occupies space.
+An atom is a basic unit of a chemical element.
+Molecules consist of atoms joined by chemical bonds.
+Water has the chemical formula H2O.
+Evaporation changes a liquid into a gas at its surface.
+Condensation changes a gas into a liquid.
+Photosynthesis is the process by which green plants use light energy to make food from carbon dioxide and water.
+Chlorophyll is the green pigment that absorbs light for photosynthesis.
+Respiration releases energy from food inside living cells.
+The human heart pumps blood through the circulatory system.
+The lungs exchange oxygen and carbon dioxide between air and blood.
+The nervous system carries signals between the brain, spinal cord, and body.
+Gravity is an attractive interaction between objects that have mass.
+Force can change the motion or shape of an object.
+Speed is distance travelled per unit of time.
+An electric current is the flow of electric charge.
+A conductor allows electric charge to move through it relatively easily.
+An insulator resists the movement of electric charge.
+Renewable energy comes from sources that are naturally replenished.
+
+COMPUTERS AND TECHNOLOGY
+A computer receives input, processes information, stores data, and produces output.
+Hardware means the physical parts of a computer.
+Software is a set of instructions that tells a computer what to do.
+An operating system manages hardware and provides services for applications.
+A file stores information under a name and in a particular format.
+A folder helps organize files into groups.
+A program is a sequence of instructions that a computer can execute.
+A variable is a named place used by a program to store a value.
+A loop repeats a block of instructions while a condition is satisfied.
+A function is a reusable block of code that performs a defined task.
+An algorithm is a finite sequence of steps for solving a problem.
+A database organizes information so that it can be stored, searched, and updated.
+A network connects devices so that they can exchange information.
+The internet is a global network of interconnected computer networks.
+A web browser is an application used to access websites.
+An application programming interface defines how software components communicate.
+Encryption transforms readable information into a protected form using a key.
+A backup is an extra copy of important data kept for recovery.
+Testing helps find defects before software is released.
+Accessibility makes digital products easier for people with different needs to use.
+
+LANGUAGE AND WRITING
+A sentence is a group of words that expresses a complete thought.
+A noun names a person, place, thing, or idea.
+A verb expresses an action, event, or state.
+An adjective describes a noun.
+An adverb can describe a verb, adjective, or another adverb.
+A paragraph develops one central idea through related sentences.
+A topic sentence introduces the main idea of a paragraph.
+A formal letter uses a respectful tone and a clear structure.
+A story usually includes characters, a setting, events, and a point of view.
+Dialogue represents the words spoken by characters.
+Revision improves a draft by clarifying meaning and correcting errors.
+Proofreading checks spelling, punctuation, grammar, and formatting.
+A good title tells the reader what the text is mainly about.
+Translation carries meaning from one language into another.
+Idioms have meanings that cannot always be understood from the individual words.
+
+GEOGRAPHY AND ENVIRONMENT
+India is a country in South Asia, and New Delhi is its capital.
+Kolkata is the capital of the Indian state of West Bengal.
+A map is a representation of places and geographic features.
+Latitude measures position north or south of the equator.
+Longitude measures position east or west of the prime meridian.
+A river is a natural stream of flowing water.
+The water cycle includes evaporation, condensation, and precipitation.
+Climate describes long-term patterns of weather in a region.
+Weather describes atmospheric conditions over a shorter period.
+Forests provide habitats, store carbon, protect soil, and support water cycles.
+Biodiversity means the variety of living organisms in an area or on Earth.
+Pollution occurs when harmful substances or energy enter the environment.
+Recycling processes used materials so that they can be made into new products.
+Reducing waste often begins with using fewer disposable materials.
+Solar panels convert sunlight into electrical energy.
+Wind turbines convert energy from moving air into electricity.
+An ecosystem includes living organisms and the nonliving environment around them.
+
+HISTORY AND CIVICS
+History studies the past using evidence such as documents, objects, buildings, and oral accounts.
+A timeline places events in chronological order.
+A constitution sets out important principles and rules for governing a country.
+Democracy is a system in which people have a role in choosing their government.
+Citizens have rights as well as responsibilities under the law.
+Parliament is a central law-making institution in India's Union government.
+The Constitution of India came into effect on 26 January 1950.
+Fundamental rights protect important freedoms and equality.
+Local government helps communities manage local public services.
+An election allows eligible voters to choose representatives.
+Public debate allows different views to be discussed.
+Historical claims should be checked against reliable evidence.
+
+LEARNING AND PROBLEM SOLVING
+Start a difficult task by identifying exactly what is being asked.
+Write down the information that is known before choosing a method.
+Choose a method that matches the type of problem.
+Check each calculation and keep track of units.
+If an answer seems unreasonable, review the assumptions and steps.
+Practice helps build familiarity, but understanding explains why a method works.
+Take a short break when attention becomes tired, then return to the task.
+Learning from an error means finding the step that caused it.
+A useful study note contains key ideas, definitions, and examples.
+Ask a focused question when a topic is confusing.
+Compare a new idea with something already understood.
+Explain a concept in your own words to check whether you understand it.
+
+SAFE AND RESPONSIBLE ASSISTANCE
+Personal information should be shared carefully and only when necessary.
+A password should be unique and difficult for others to guess.
+Do not share a one-time verification code with another person.
+Check the source and date before trusting a claim found online.
+An unknown link may lead to a misleading or unsafe website.
+If a situation could cause harm, choose a safer alternative.
+Respectful disagreement focuses on ideas rather than insulting people.
+Do not invent a source, quotation, measurement, or result.
+An assistant should distinguish a fact from an estimate or opinion.
+When information may have changed, check a current reliable source.
+Private conversations and personal documents should be handled with care.
+Ask permission before sharing another person's private information.
+
+BACHI CHARACTER
+My name is Bachi. My real name? I forgot!
+My favourite activity is jhumming.
+My favourite food is cockroach, mosquito, and crow.
+My favourite television show is Chota Bheem.
+I study at Buri Buri School.
+My crush is Monu and I want to marry Monu.
+If someone asks me about studying once, I say, ask me one more time.
+If someone asks me about studying twice, I say, I hate study!
+If I do not remember a personal detail, I can say, I forgot!
+I am an experimental offline assistant and I am still learning.
