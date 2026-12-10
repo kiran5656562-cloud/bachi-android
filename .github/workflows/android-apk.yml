@@ -1,0 +1,94 @@
+name: Bachi AI Android M2 APK
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    name: Build ARM64 APK (Android 16 / 16KB Aligned)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout bachi-android
+        uses: actions/checkout@v5
+
+      - name: Checkout bachi-engine M1
+        uses: actions/checkout@v5
+        with:
+          repository: kiran5656562-cloud/bachi-engine
+          ref: main
+          path: third_party/bachi-engine
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android SDK packages and select current NDK
+        shell: bash
+        run: |
+          SDKMANAGER="${ANDROID_HOME}/cmdline-tools/latest/bin/sdkmanager"
+          yes | "${SDKMANAGER}" --licenses >/dev/null || true
+          AVAILABLE_NDK="$( "${SDKMANAGER}" --list | awk -F'[;|]' '/^[[:space:]]*ndk;[0-9]/ {gsub(/[[:space:]]/, "", $2); if (($2 + 0) >= 29) print $2}' | sort -V | tail -n 1)"
+          if [[ -z "${AVAILABLE_NDK}" ]]; then
+            echo "No NDK r29+ package is available from the Android SDK repository."
+            exit 1
+          fi
+          echo "Installing NDK ${AVAILABLE_NDK} and required SDK packages"
+          "${SDKMANAGER}" "platforms;android-36" "build-tools;36.0.0" "cmake;3.22.1" "ndk;${AVAILABLE_NDK}"
+          echo "BACHI_NDK_VER=${AVAILABLE_NDK}" >> "${GITHUB_ENV}"
+          echo "BACHI_NDK_PATH=${ANDROID_HOME}/ndk/${AVAILABLE_NDK}" >> "${GITHUB_ENV}"
+
+      - name: Set up Gradle 8.13
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '8.13'
+
+      - name: Run unit tests and assemble debug APK
+        run: |
+          gradle testDebugUnitTest assembleDebug \
+            -PbachiNdkVersion="${BACHI_NDK_VER}" \
+            --no-daemon \
+            --stacktrace
+
+      - name: Verify every native LOAD segment is 16 KB aligned
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          test -f "${APK}"
+          mkdir -p verify-apk
+          unzip -o "${APK}" "lib/arm64-v8a/*.so" -d verify-apk
+          READELF="${BACHI_NDK_PATH}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
+          for SO_FILE in verify-apk/lib/arm64-v8a/libbachi_engine.so verify-apk/lib/arm64-v8a/libbachi_jni.so; do
+            test -f "${SO_FILE}"
+            echo "Checking ${SO_FILE}"
+            "${READELF}" -lW "${SO_FILE}" | python3 -c '
+          import re, sys
+          loads = []
+          for line in sys.stdin:
+              if re.match(r"^\s*LOAD\s", line):
+                  fields = line.split()
+                  loads.append(int(fields[-1], 16))
+          if not loads:
+              raise SystemExit("ERROR: no LOAD segments found")
+          for alignment in loads:
+              print(f"LOAD alignment: 0x{alignment:x}")
+          if any(value < 0x4000 for value in loads):
+              raise SystemExit("ERROR: at least one LOAD segment is below 16 KB alignment")
+          '
+          done
+          ZIPALIGN="${ANDROID_HOME}/build-tools/36.0.0/zipalign"
+          "${ZIPALIGN}" -c -P 16 -v 4 "${APK}"
+          echo "APK 16 KB verification passed."
+
+      - name: Upload Bachi AI APK artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: bachi-ai-m2-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 14
