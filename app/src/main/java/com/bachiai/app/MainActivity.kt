@@ -157,7 +157,7 @@ class MainActivity : AppCompatActivity() {
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed) {
                         val body = answer?.takeIf { it.isNotBlank() }
-                            ?: "The local model could not generate a response for this message."
+                            ?: fallbackReply(text)
                         adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, "Bachi", body))
                         recyclerMessages.smoothScrollToPosition(adapter.itemCount - 1)
                         buttonSend.isEnabled = true
@@ -166,10 +166,24 @@ class MainActivity : AppCompatActivity() {
             }
             return
         }
-        val probe = nativeBridge.runDiagnosticProbe()
-        val noticeBody = getString(R.string.m2_unconnected_reply_body, probe.pingResult)
-        adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, getString(R.string.m2_unconnected_reply_header), noticeBody))
+        // Always send a reply, even before a trained model has been loaded.
+        adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, "Bachi", fallbackReply(text)))
         recyclerMessages.smoothScrollToPosition(adapter.itemCount - 1)
+    }
+    private fun fallbackReply(message: String): String {
+        val cleaned = message.trim().replace(Regex("\\s+"), " ")
+        val excerpt = if (cleaned.length > 180) cleaned.take(177) + "..." else cleaned
+        val lower = cleaned.lowercase()
+        return when {
+            lower in listOf("hi", "hello", "hey", "hii", "hiii") ->
+                "Hey! I'm Bachi. I'm here. What shall we talk about?"
+            lower.contains("thank") ->
+                "You're welcome! Ask me anything. I'm still learning, but I'll try."
+            lower.endsWith("?") ->
+                "I got your question: \"$excerpt\". My custom brain is still learning, so I may not know the answer yet. Try asking in a simpler way."
+            else ->
+                "I heard you: \"$excerpt\". I'm still learning. Tell me a little more and I'll try to respond."
+        }
     }
     override fun onDestroy() {
         inferenceExecutor.shutdownNow()
