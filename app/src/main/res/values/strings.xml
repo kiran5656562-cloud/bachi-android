@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Bachi AI</string>
+    <string name="subtitle_m2">Offline Shell (M2) • No Model Loaded</string>
+    <string name="title_settings">Settings &amp; Diagnostics</string>
+    <string name="action_new_chat">New chat</string>
+    <string name="action_settings">Settings</string>
+    <string name="action_send">Send message</string>
+    <string name="hint_message">Type a message (no AI model connected yet)…</string>
+    <string name="welcome_banner">Bachi AI — Milestone M2 Shell.\n\nNo neural network, tokenizer, or language model is connected yet. Messages entered here only test the offline UI and native C++ engine probe.</string>
+    <string name="m2_unconnected_reply_header">Engine Status Notice (No AI Model Loaded)</string>
+    <string name="m2_unconnected_reply_body">Your message was received locally, but the AI language model is not connected yet in Milestone M2. No generated response is produced.\n\nNative Engine Ping: %1$s</string>
+    <string name="settings_theme_title">Appearance</string>
+    <string name="theme_system">Follow System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="diagnostics_title">Bachi Engine Diagnostics (Offline C ABI)</string>
+    <string name="diagnostics_recheck">Re-run Engine Probe</string>
+    <string name="diagnostics_offline_note">Network Status: Strictly offline (no INTERNET permission in manifest).</string>
+</resources>
