@@ -1,0 +1,2 @@
+-keep class com.bachiai.app.BachiNativeBridge { *; }
+-keep class com.bachiai.app.RuntimeInfo { *; }
