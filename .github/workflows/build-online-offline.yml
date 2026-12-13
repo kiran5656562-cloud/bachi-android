@@ -67,7 +67,7 @@ jobs:
           unzip -o "${APK}" 'lib/arm64-v8a/*.so' -d verify-apk
           READELF="${BACHI_NDK_PATH}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-readelf"
           for so in verify-apk/lib/arm64-v8a/libbachi_engine.so verify-apk/lib/arm64-v8a/libbachi_jni.so; do
-            "${READELF}" -lW "${so}" | python3 -c 'import re,sys; a=[int(x.split()[-1],16) for x in sys.stdin if re.match(r"^\\s*LOAD\\s",x)]; print(a); assert a and all(v >= 0x4000 for v in a)'
+            "${READELF}" -lW "${so}" | python3 -c 'import re,sys; a=[int(x.split()[-1],16) for x in sys.stdin if re.match(r"^\s*LOAD\s",x)]; print(a); assert a and all(v >= 0x4000 for v in a)'
           done
           "${ANDROID_HOME}/build-tools/36.0.0/zipalign" -c -P 16 -v 4 "${APK}"
       - uses: actions/upload-artifact@v6
