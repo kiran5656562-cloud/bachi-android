@@ -16,6 +16,10 @@ import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.appbar.MaterialToolbar
 import java.io.File
 import java.io.FileOutputStream
+import java.net.HttpURLConnection
+import java.net.URL
+import org.json.JSONArray
+import org.json.JSONObject
 import java.util.concurrent.Executors
 import kotlin.math.max
 class MainActivity : AppCompatActivity() {
@@ -148,6 +152,35 @@ class MainActivity : AppCompatActivity() {
         editMessage.text?.clear()
         adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.USER, "You", text))
         val activeTransformer = transformerHandle
+        val apiUrl = getSharedPreferences("bachi_settings", MODE_PRIVATE)
+            .getString("api_base_url", "").orEmpty().trim()
+        if (apiUrl.isNotBlank()) {
+            buttonSend.isEnabled = false
+            inferenceExecutor.execute {
+                val online = requestOnlineReply(apiUrl, text)
+                val local = if (online == null && activeTransformer != 0L) {
+                    val prompt = buildString {
+                        conversationHistory.takeLast(3).forEach { (pastUser, pastBachi) ->
+                            append("User: ").append(pastUser).append("\n")
+                            append("Bachi: ").append(pastBachi).append("\n")
+                        }
+                        append("User: ").append(text).append("\nBachi:")
+                    }
+                    runCatching { nativeBridge.generateTransformer(activeTransformer, prompt, 64) }.getOrNull()
+                } else null
+                val answer = online ?: local ?: fallbackReply(text)
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        conversationHistory.add(text to answer)
+                        if (conversationHistory.size > 4) conversationHistory.removeAt(0)
+                        adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, "Bachi", answer))
+                        recyclerMessages.smoothScrollToPosition(adapter.itemCount - 1)
+                        buttonSend.isEnabled = true
+                    }
+                }
+            }
+            return
+        }
         if (activeTransformer != 0L) {
             val prompt = buildString {
                 conversationHistory.takeLast(3).forEach { (pastUser, pastBachi) ->
@@ -177,6 +210,33 @@ class MainActivity : AppCompatActivity() {
         // Always send a reply, even before a trained model has been loaded.
         adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, "Bachi", fallbackReply(text)))
         recyclerMessages.smoothScrollToPosition(adapter.itemCount - 1)
+    }
+    private fun requestOnlineReply(baseUrl: String, currentMessage: String): String? {
+        var connection: HttpURLConnection? = null
+        return try {
+            val messages = JSONArray()
+            conversationHistory.takeLast(3).forEach { (pastUser, pastBachi) ->
+                messages.put(JSONObject().put("role", "user").put("content", pastUser))
+                messages.put(JSONObject().put("role", "assistant").put("content", pastBachi))
+            }
+            messages.put(JSONObject().put("role", "user").put("content", currentMessage))
+            val body = JSONObject().put("messages", messages).put("max_tokens", 80)
+            connection = (URL(baseUrl.trimEnd('/') + "/v1/chat").openConnection() as HttpURLConnection).apply {
+                requestMethod = "POST"
+                connectTimeout = 15000
+                readTimeout = 120000
+                doOutput = true
+                setRequestProperty("Content-Type", "application/json; charset=utf-8")
+            }
+            connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            if (connection.responseCode !in 200..299) return null
+            val response = connection.inputStream.bufferedReader().use { it.readText() }
+            JSONObject(response).optString("reply").takeIf { it.isNotBlank() }
+        } catch (_: Exception) {
+            null
+        } finally {
+            connection?.disconnect()
+        }
     }
     private fun fallbackReply(message: String): String {
         val cleaned = message.trim().replace(Regex("\\s+"), " ")
