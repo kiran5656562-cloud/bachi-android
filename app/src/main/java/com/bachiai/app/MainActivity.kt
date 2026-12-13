@@ -151,10 +151,10 @@ class MainActivity : AppCompatActivity() {
         if (activeTransformer != 0L) {
             val prompt = buildString {
                 conversationHistory.takeLast(3).forEach { (pastUser, pastBachi) ->
-                    append("User: ").append(pastUser).append("\\n")
+                    append("User: ").append(pastUser).append("\n")
                     append("Bachi: ").append(pastBachi).append("\\n")
                 }
-                append("User: ").append(text).append("\\nBachi:")
+                append("User: ").append(text).append("\nBachi:")
             }
             buttonSend.isEnabled = false
             inferenceExecutor.execute {
