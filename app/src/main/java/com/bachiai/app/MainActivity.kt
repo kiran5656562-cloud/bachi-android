@@ -27,6 +27,7 @@ class MainActivity : AppCompatActivity() {
     private val inferenceExecutor = Executors.newSingleThreadExecutor()
     private var nextMessageId = 1L
     private var transformerHandle = 0L
+    private val conversationHistory = mutableListOf<Pair<String, String>>()
     private var pendingTokenizerFile: File? = null
     private val modelPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
@@ -136,6 +137,7 @@ class MainActivity : AppCompatActivity() {
     }
     private fun showToast(message: String) { Toast.makeText(this, message, Toast.LENGTH_LONG).show() }
     private fun startNewChat() {
+        conversationHistory.clear()
         val welcome = ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, "Bachi AI", getString(R.string.welcome_banner))
         adapter.replaceAll(listOf(welcome))
         recyclerMessages.scrollToPosition(0)
@@ -147,12 +149,23 @@ class MainActivity : AppCompatActivity() {
         adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.USER, "You", text))
         val activeTransformer = transformerHandle
         if (activeTransformer != 0L) {
+            val prompt = buildString {
+                conversationHistory.takeLast(3).forEach { (pastUser, pastBachi) ->
+                    append("User: ").append(pastUser).append("\\n")
+                    append("Bachi: ").append(pastBachi).append("\\n")
+                }
+                append("User: ").append(text).append("\\nBachi:")
+            }
             buttonSend.isEnabled = false
             inferenceExecutor.execute {
-                val answer = runCatching { nativeBridge.generateTransformer(activeTransformer, text, 48) }.getOrNull()
+                val answer = runCatching { nativeBridge.generateTransformer(activeTransformer, prompt, 64) }.getOrNull()
                 runOnUiThread {
                     if (!isFinishing && !isDestroyed) {
                         val body = answer?.takeIf { it.isNotBlank() } ?: "I could not generate a response. Please try again."
+                        if (answer != null) {
+                            conversationHistory.add(text to body)
+                            if (conversationHistory.size > 4) conversationHistory.removeAt(0)
+                        }
                         adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, "Bachi", body))
                         recyclerMessages.smoothScrollToPosition(adapter.itemCount - 1)
                         buttonSend.isEnabled = true
