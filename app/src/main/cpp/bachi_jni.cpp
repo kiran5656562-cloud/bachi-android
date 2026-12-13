@@ -3,14 +3,12 @@
 #include <cstdio>
 #include "bachi/bachi_api.h"
 #include "bachi/bpe.hpp"
-#include "bachi/rnn.hpp"
 #include "bachi_transformer.hpp"
 #include <algorithm>
 #include <memory>
 #include <string>
 #include <vector>
 namespace {
-struct BachiRnnSession { bachi::tokenizer::BpeModel tokenizer; bachi::training::TinyRnnModel model; };
 struct BachiTransformerSession { bachi::tokenizer::BpeModel tokenizer; bachi::runtime::TransformerSession model; };
 
 std::string from_java_string(JNIEnv* env, jstring value) {
@@ -117,44 +115,6 @@ JNIEXPORT jstring JNICALL Java_com_bachiai_app_BachiNativeBridge_nativePingEngin
         return env->NewStringUTF(err_buf);
     }
     return env->NewStringUTF(buf);
-}
-
-JNIEXPORT jlong JNICALL Java_com_bachiai_app_BachiNativeBridge_nativeLoadRnnModel(JNIEnv* env, jobject, jstring tokenizer_path, jstring model_path) {
-    if (tokenizer_path == nullptr || model_path == nullptr) return 0;
-    const std::string tokenizer_file = from_java_string(env, tokenizer_path);
-    const std::string model_file = from_java_string(env, model_path);
-    if (tokenizer_file.empty() || model_file.empty()) return 0;
-    auto session = std::make_unique<BachiRnnSession>();
-    if (!session->tokenizer.load_vocab(tokenizer_file) ||
-        !session->model.load_weights(model_file) ||
-        session->tokenizer.vocabulary_size() != session->model.vocabulary_size()) return 0;
-    return static_cast<jlong>(reinterpret_cast<uintptr_t>(session.release()));
-}
-JNIEXPORT void JNICALL Java_com_bachiai_app_BachiNativeBridge_nativeDestroyRnnModel(JNIEnv*, jobject, jlong handle) {
-    if (handle != 0) delete reinterpret_cast<BachiRnnSession*>(static_cast<uintptr_t>(handle));
-}
-JNIEXPORT jstring JNICALL Java_com_bachiai_app_BachiNativeBridge_nativeGenerateRnn(JNIEnv* env, jobject, jlong handle, jstring prompt, jint max_new_tokens) {
-    if (handle == 0 || prompt == nullptr || max_new_tokens < 1 || max_new_tokens > 128) return nullptr;
-    const std::string prompt_text = from_java_string(env, prompt);
-    if (prompt_text.size() > 16384) return nullptr;
-    auto* session = reinterpret_cast<BachiRnnSession*>(static_cast<uintptr_t>(handle));
-    const auto encoded = session->tokenizer.encode(prompt_text);
-    if (encoded.empty() || encoded.size() > 4096) return nullptr;
-    std::vector<std::size_t> context(encoded.begin(), encoded.end());
-    std::vector<bachi::tokenizer::TokenId> generated;
-    generated.reserve(static_cast<std::size_t>(max_new_tokens));
-    for (jint i = 0; i < max_new_tokens; ++i) {
-        std::vector<float> logits;
-        if (!session->model.predict_next(context, logits) || logits.empty()) return nullptr;
-        const auto best = std::max_element(logits.begin(), logits.end());
-        const auto id = static_cast<std::size_t>(std::distance(logits.begin(), best));
-        if (id >= session->model.vocabulary_size()) return nullptr;
-        context.push_back(id);
-        generated.push_back(static_cast<bachi::tokenizer::TokenId>(id));
-    }
-    std::string suffix;
-    if (!session->tokenizer.decode(generated, suffix)) return nullptr;
-    return to_java_string(env, suffix);
 }
 
 JNIEXPORT jlong JNICALL Java_com_bachiai_app_BachiNativeBridge_nativeLoadTransformer(JNIEnv* env, jobject, jstring tokenizer_path, jstring model_path) {
