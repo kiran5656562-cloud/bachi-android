@@ -221,16 +221,17 @@ class MainActivity : AppCompatActivity() {
             }
             messages.put(JSONObject().put("role", "user").put("content", currentMessage))
             val body = JSONObject().put("messages", messages).put("max_tokens", 80)
-            connection = (URL(baseUrl.trimEnd('/') + "/v1/chat").openConnection() as HttpURLConnection).apply {
+            val activeConnection = (URL(baseUrl.trimEnd('/') + "/v1/chat").openConnection() as HttpURLConnection).apply {
                 requestMethod = "POST"
                 connectTimeout = 15000
                 readTimeout = 120000
                 doOutput = true
                 setRequestProperty("Content-Type", "application/json; charset=utf-8")
             }
-            connection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
-            if (connection.responseCode !in 200..299) return null
-            val response = connection.inputStream.bufferedReader().use { it.readText() }
+            connection = activeConnection
+            activeConnection.outputStream.use { it.write(body.toString().toByteArray(Charsets.UTF_8)) }
+            if (activeConnection.responseCode !in 200..299) return null
+            val response = activeConnection.inputStream.bufferedReader().use { it.readText() }
             JSONObject(response).optString("reply").takeIf { it.isNotBlank() }
         } catch (_: Exception) {
             null
