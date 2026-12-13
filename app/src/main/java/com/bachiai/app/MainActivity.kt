@@ -39,7 +39,7 @@ class MainActivity : AppCompatActivity() {
             } else {
                 val loaded = nativeBridge.loadTransformer(tokenizer.absolutePath, modelFile.absolutePath)
                 if (loaded == 0L) {
-                    showToast("Model load failed. Check that the .bpe and .brnn files match.")
+                    showToast("Model load failed. Check that the .bpe and .bachi files match.")
                 } else {
                     if (transformerHandle != 0L) nativeBridge.destroyTransformer(transformerHandle)
                     transformerHandle = loaded
@@ -93,21 +93,21 @@ class MainActivity : AppCompatActivity() {
             val result = runCatching {
                 val dir = File(filesDir, "model").apply { mkdirs() }
                 val tokenizer = File(dir, "bachi-tokenizer.bpe")
-                val model = File(dir, "bachi-model.brnn")
+                val model = File(dir, "bachi-100m.bachi")
                 assets.open("bachi-tokenizer.bpe").use { input -> tokenizer.outputStream().use { input.copyTo(it) } }
-                assets.open("bachi-model.brnn").use { input -> model.outputStream().use { input.copyTo(it) } }
-                nativeBridge.loadRnnModel(tokenizer.absolutePath, model.absolutePath)
+                assets.open("bachi-100m.bachi").use { input -> model.outputStream().use { input.copyTo(it) } }
+                nativeBridge.loadTransformer(tokenizer.absolutePath, model.absolutePath)
             }.getOrDefault(0L)
             runOnUiThread {
                 if (!isFinishing && !isDestroyed) {
                     if (result != 0L) {
-                        if (rnnHandle != 0L) nativeBridge.destroyRnnModel(rnnHandle)
-                        rnnHandle = result
-                        showToast("Bachi's custom offline model is ready.")
+                        if (transformerHandle != 0L) nativeBridge.destroyTransformer(transformerHandle)
+                        transformerHandle = result
+                        showToast("Bachi's 100 MB offline Transformer is ready.")
                     } else {
-                        showToast("The bundled model could not be loaded. You can import a matching .bpe and .brnn pair.")
+                        showToast("The 100 MB Transformer could not load. Import its matching .bpe and .bachi files.")
                     }
-                } else if (result != 0L) nativeBridge.destroyRnnModel(result)
+                } else if (result != 0L) nativeBridge.destroyTransformer(result)
             }
         }
     }
