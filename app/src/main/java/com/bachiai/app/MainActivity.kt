@@ -26,7 +26,6 @@ class MainActivity : AppCompatActivity() {
     private val nativeBridge = BachiNativeBridge()
     private val inferenceExecutor = Executors.newSingleThreadExecutor()
     private var nextMessageId = 1L
-    private var rnnHandle = 0L
     private var transformerHandle = 0L
     private var pendingTokenizerFile: File? = null
     private val modelPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
@@ -162,23 +161,6 @@ class MainActivity : AppCompatActivity() {
             }
             return
         }
-        val activeModel = rnnHandle
-        if (activeModel != 0L) {
-            buttonSend.isEnabled = false
-            inferenceExecutor.execute {
-                val answer = runCatching { nativeBridge.generateRnn(activeModel, text, 48) }.getOrNull()
-                runOnUiThread {
-                    if (!isFinishing && !isDestroyed) {
-                        val body = answer?.takeIf { it.isNotBlank() }
-                            ?: fallbackReply(text)
-                        adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, "Bachi", body))
-                        recyclerMessages.smoothScrollToPosition(adapter.itemCount - 1)
-                        buttonSend.isEnabled = true
-                    }
-                }
-            }
-            return
-        }
         // Always send a reply, even before a trained model has been loaded.
         adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, "Bachi", fallbackReply(text)))
         recyclerMessages.smoothScrollToPosition(adapter.itemCount - 1)
@@ -200,9 +182,7 @@ class MainActivity : AppCompatActivity() {
     }
     override fun onDestroy() {
         inferenceExecutor.shutdownNow()
-        if (rnnHandle != 0L) nativeBridge.destroyRnnModel(rnnHandle)
         if (transformerHandle != 0L) nativeBridge.destroyTransformer(transformerHandle)
-        rnnHandle = 0L
         transformerHandle = 0L
         super.onDestroy()
     }
