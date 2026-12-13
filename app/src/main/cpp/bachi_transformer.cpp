@@ -81,7 +81,7 @@ const TransformerSession::Tensor* TransformerSession::tensor(const std::string& 
 bool TransformerSession::load(const std::filesystem::path& path) {
     std::ifstream f(path, std::ios::binary | std::ios::ate);
     if (!f) return false;
-    const auto file_size=f.tellg();
+    const std::streamoff file_size=static_cast<std::streamoff>(f.tellg());
     if (file_size < 16 || file_size > static_cast<std::streamoff>(256ULL*1024ULL*1024ULL)) return false;
     f.seekg(0);
     char magic[8]{};
