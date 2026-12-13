@@ -3,6 +3,8 @@ import android.os.Bundle
 import android.widget.RadioButton
 import android.widget.RadioGroup
 import android.widget.TextView
+import android.widget.EditText
+import android.widget.Toast
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -23,7 +25,20 @@ class SettingsActivity : AppCompatActivity() {
         val radioLight = findViewById<RadioButton>(R.id.radioThemeLight)
         val radioDark = findViewById<RadioButton>(R.id.radioThemeDark)
         val buttonRecheck = findViewById<MaterialButton>(R.id.buttonRecheckEngine)
+        val editApiUrl = findViewById<EditText>(R.id.editApiUrl)
+        val buttonSaveApi = findViewById<MaterialButton>(R.id.buttonSaveApi)
         textDiagnostics = findViewById(R.id.textDiagnosticsOutput)
+        val prefs = getSharedPreferences("bachi_settings", MODE_PRIVATE)
+        editApiUrl.setText(prefs.getString("api_base_url", ""))
+        buttonSaveApi.setOnClickListener {
+            val value = editApiUrl.text?.toString()?.trim()?.trimEnd('/').orEmpty()
+            if (value.isNotEmpty() && !value.startsWith("https://")) {
+                Toast.makeText(this, "Use a secure https:// API address.", Toast.LENGTH_LONG).show()
+            } else {
+                prefs.edit().putString("api_base_url", value).apply()
+                Toast.makeText(this, if (value.isEmpty()) "Online API disabled. Offline mode selected." else "Online API saved. Bachi will try online first and fall back offline.", Toast.LENGTH_LONG).show()
+            }
+        }
         ViewCompat.setOnApplyWindowInsetsListener(root) { view, windowInsets ->
             val sysBars = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars())
             view.setPadding(sysBars.left, sysBars.top, sysBars.right, sysBars.bottom)
