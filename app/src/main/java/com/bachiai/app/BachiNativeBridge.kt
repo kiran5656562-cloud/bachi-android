@@ -37,6 +37,18 @@ class BachiNativeBridge {
     external fun nativeGetRuntimeInfo(): RuntimeInfo?
     external fun nativeCreateEngine(): Long
     external fun nativeDestroyEngine(handle: Long)
+    fun loadTransformer(tokenizerPath: String, modelPath: String): Long {
+        if (!ensureLoaded()) return 0L
+        return nativeLoadTransformer(tokenizerPath, modelPath)
+    }
+    fun generateTransformer(handle: Long, prompt: String, maxNewTokens: Int = 48): String? {
+        if (!ensureLoaded() || handle == 0L) return null
+        return nativeGenerateTransformer(handle, prompt, maxNewTokens)
+    }
+    fun destroyTransformer(handle: Long) { if (ensureLoaded() && handle != 0L) nativeDestroyTransformer(handle) }
+    external fun nativeLoadTransformer(tokenizerPath: String, modelPath: String): Long
+    external fun nativeGenerateTransformer(handle: Long, prompt: String, maxNewTokens: Int): String?
+    external fun nativeDestroyTransformer(handle: Long)
     fun loadRnnModel(tokenizerPath: String, modelPath: String): Long {
         if (!ensureLoaded()) return 0L
         return nativeLoadRnnModel(tokenizerPath, modelPath)
