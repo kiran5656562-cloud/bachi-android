@@ -17,6 +17,15 @@
                     </RadioGroup>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp"
+                app:cardBackgroundColor="@color/bachi_surface" app:cardCornerRadius="16dp" app:strokeColor="@color/bachi_outline" app:strokeWidth="1dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginBottom="6dp" android:text="Online Bachi API" android:textColor="@color/bachi_text_primary" android:textSize="16sp" android:textStyle="bold" />
+                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="8dp" android:text="Optional. Enter your deployed HTTPS API base URL. Bachi tries it first, then uses the on-device model if the server is unavailable. Leave blank for offline-only mode." android:textColor="@color/bachi_text_secondary" android:textSize="13sp" />
+                    <EditText android:id="@+id/editApiUrl" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="https://your-bachi-api.onrender.com" android:inputType="textUri" android:singleLine="true" android:textColor="@color/bachi_text_primary" android:textColorHint="@color/bachi_text_secondary" />
+                    <com.google.android.material.button.MaterialButton android:id="@+id/buttonSaveApi" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:text="Save API address" />
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
             <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content"
                 app:cardBackgroundColor="@color/bachi_surface" app:cardCornerRadius="16dp" app:strokeColor="@color/bachi_outline" app:strokeWidth="1dp">
                 <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
