@@ -13,7 +13,7 @@ endif()
 set(BACHI_BUILD_CLI OFF CACHE BOOL "" FORCE)
 set(BACHI_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 add_subdirectory("${BACHI_ENGINE_ABS}" bachi_engine_build)
-add_library(bachi_jni SHARED bachi_jni.cpp
+add_library(bachi_jni SHARED bachi_jni.cpp bachi_transformer.cpp
     "${BACHI_ENGINE_ABS}/src/rnn.cpp"
     "${BACHI_ENGINE_ABS}/src/bpe.cpp"
     "${BACHI_ENGINE_ABS}/src/tokenizer.cpp"
