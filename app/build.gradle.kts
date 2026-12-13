@@ -12,8 +12,8 @@ android {
         applicationId = "com.bachiai.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 4
-        versionName = "0.5.0-transformer"
+        versionCode = 5
+        versionName = "0.6.0-online-api"
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild {
             cmake {
