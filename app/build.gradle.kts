@@ -12,8 +12,8 @@ android {
         applicationId = "com.bachiai.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.4.0-offline-chat"
+        versionCode = 4
+        versionName = "0.5.0-transformer"
         ndk { abiFilters += "arm64-v8a" }
         externalNativeBuild {
             cmake {
