@@ -95,6 +95,7 @@ bool TransformerSession::load(const std::filesystem::path& path) {
     const auto marker=header.find("\"tensors\":[");
     if (marker==std::string::npos) return false;
     const auto payload_start=static_cast<std::uint64_t>(12U+header_len);
+    if (payload_start > static_cast<std::uint64_t>(file_size)) return false;
     std::unordered_map<std::string,Tensor> loaded;
     std::size_t cursor=marker+11;
     while (cursor<header.size()) {
