@@ -28,21 +28,22 @@ class MainActivity : AppCompatActivity() {
     private val inferenceExecutor = Executors.newSingleThreadExecutor()
     private var nextMessageId = 1L
     private var rnnHandle = 0L
+    private var transformerHandle = 0L
     private var pendingTokenizerFile: File? = null
     private val modelPicker = registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             val tokenizer = pendingTokenizerFile
-            val modelFile = copySelectedFile(uri, "bachi-model.brnn")
+            val modelFile = copySelectedFile(uri, "bachi-100m.bachi")
             if (tokenizer == null || modelFile == null) {
                 showToast("Could not copy the selected model file.")
             } else {
-                val loaded = nativeBridge.loadRnnModel(tokenizer.absolutePath, modelFile.absolutePath)
+                val loaded = nativeBridge.loadTransformer(tokenizer.absolutePath, modelFile.absolutePath)
                 if (loaded == 0L) {
                     showToast("Model load failed. Check that the .bpe and .brnn files match.")
                 } else {
-                    if (rnnHandle != 0L) nativeBridge.destroyRnnModel(rnnHandle)
-                    rnnHandle = loaded
-                    showToast("Bachi's offline RNN model is loaded.")
+                    if (transformerHandle != 0L) nativeBridge.destroyTransformer(transformerHandle)
+                    transformerHandle = loaded
+                    showToast("Bachi 100 MB Transformer loaded. It runs offline.")
                 }
             }
         }
@@ -123,7 +124,7 @@ class MainActivity : AppCompatActivity() {
                         val count = source.read(buffer)
                         if (count < 0) break
                         total += count
-                        if (total > 64L * 1024L * 1024L) return null
+                        if (total > 256L * 1024L * 1024L) return null
                         output.write(buffer, 0, count)
                     }
                 }
@@ -147,6 +148,22 @@ class MainActivity : AppCompatActivity() {
         if (characterReply != null) {
             adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, "Bachi", characterReply))
             recyclerMessages.smoothScrollToPosition(adapter.itemCount - 1)
+            return
+        }
+        val activeTransformer = transformerHandle
+        if (activeTransformer != 0L) {
+            buttonSend.isEnabled = false
+            inferenceExecutor.execute {
+                val answer = runCatching { nativeBridge.generateTransformer(activeTransformer, text, 48) }.getOrNull()
+                runOnUiThread {
+                    if (!isFinishing && !isDestroyed) {
+                        val body = answer?.takeIf { it.isNotBlank() } ?: "I could not generate a response. Please try again."
+                        adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, "Bachi", body))
+                        recyclerMessages.smoothScrollToPosition(adapter.itemCount - 1)
+                        buttonSend.isEnabled = true
+                    }
+                }
+            }
             return
         }
         val activeModel = rnnHandle
@@ -188,7 +205,9 @@ class MainActivity : AppCompatActivity() {
     override fun onDestroy() {
         inferenceExecutor.shutdownNow()
         if (rnnHandle != 0L) nativeBridge.destroyRnnModel(rnnHandle)
+        if (transformerHandle != 0L) nativeBridge.destroyTransformer(transformerHandle)
         rnnHandle = 0L
+        transformerHandle = 0L
         super.onDestroy()
     }
 }
