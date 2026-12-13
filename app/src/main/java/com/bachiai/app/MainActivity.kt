@@ -152,7 +152,7 @@ class MainActivity : AppCompatActivity() {
             val prompt = buildString {
                 conversationHistory.takeLast(3).forEach { (pastUser, pastBachi) ->
                     append("User: ").append(pastUser).append("\n")
-                    append("Bachi: ").append(pastBachi).append("\\n")
+                    append("Bachi: ").append(pastBachi).append("\n")
                 }
                 append("User: ").append(text).append("\nBachi:")
             }
