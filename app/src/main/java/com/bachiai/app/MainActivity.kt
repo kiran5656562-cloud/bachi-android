@@ -24,7 +24,6 @@ class MainActivity : AppCompatActivity() {
     private lateinit var buttonSend: ImageButton
     private lateinit var adapter: ChatAdapter
     private val nativeBridge = BachiNativeBridge()
-    private val bachiPersonality = BachiPersonality()
     private val inferenceExecutor = Executors.newSingleThreadExecutor()
     private var nextMessageId = 1L
     private var rnnHandle = 0L
@@ -94,8 +93,12 @@ class MainActivity : AppCompatActivity() {
                 val dir = File(filesDir, "model").apply { mkdirs() }
                 val tokenizer = File(dir, "bachi-tokenizer.bpe")
                 val model = File(dir, "bachi-100m.bachi")
-                assets.open("bachi-tokenizer.bpe").use { input -> tokenizer.outputStream().use { input.copyTo(it) } }
-                assets.open("bachi-100m.bachi").use { input -> model.outputStream().use { input.copyTo(it) } }
+                if (!tokenizer.exists() || tokenizer.length() == 0L) {
+                    assets.open("bachi-tokenizer.bpe").use { input -> tokenizer.outputStream().use { input.copyTo(it) } }
+                }
+                if (!model.exists() || model.length() < 100_000_000L) {
+                    assets.open("bachi-100m.bachi").use { input -> model.outputStream().use { input.copyTo(it) } }
+                }
                 nativeBridge.loadTransformer(tokenizer.absolutePath, model.absolutePath)
             }.getOrDefault(0L)
             runOnUiThread {
@@ -135,7 +138,6 @@ class MainActivity : AppCompatActivity() {
     private fun showToast(message: String) { Toast.makeText(this, message, Toast.LENGTH_LONG).show() }
     private fun startNewChat() {
         val welcome = ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, "Bachi AI", getString(R.string.welcome_banner))
-        bachiPersonality.reset()
         adapter.replaceAll(listOf(welcome))
         recyclerMessages.scrollToPosition(0)
     }
@@ -144,12 +146,6 @@ class MainActivity : AppCompatActivity() {
         if (text.isEmpty()) return
         editMessage.text?.clear()
         adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.USER, "You", text))
-        val characterReply = bachiPersonality.answer(text)
-        if (characterReply != null) {
-            adapter.addMessage(ChatMessage(nextMessageId++, MessageSender.SYSTEM_STATUS, "Bachi", characterReply))
-            recyclerMessages.smoothScrollToPosition(adapter.itemCount - 1)
-            return
-        }
         val activeTransformer = transformerHandle
         if (activeTransformer != 0L) {
             buttonSend.isEnabled = false
